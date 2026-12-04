@@ -63,6 +63,17 @@
     .estimate-success h3 { font-family: 'Playfair Display', serif; font-size: 1.6rem; color: var(--cream); margin-bottom: 0.8rem; }
     .estimate-success p { font-size: 1rem; color: var(--sand); line-height: 1.6; }
     .estimate-error { font-size: 0.88rem; color: #e06060; margin-top: 0.8rem; text-align: center; display: none; }
+    /* Photo upload */
+    .photo-drop { border: 2px dashed rgba(200,169,110,0.35); border-radius: 8px; padding: 1.2rem 1rem; text-align: center; cursor: pointer; transition: border-color 0.2s, background 0.2s; }
+    .photo-drop:hover, .photo-drop.drag-over { border-color: var(--tan); background: rgba(200,169,110,0.06); }
+    .photo-drop input[type=file] { display: none; }
+    .photo-drop-label { font-size: 0.88rem; color: rgba(232,222,206,0.6); pointer-events: none; }
+    .photo-drop-label span { color: var(--tan); text-decoration: underline; }
+    .photo-thumbs { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.75rem; }
+    .photo-thumb { position: relative; width: 64px; height: 64px; border-radius: 6px; overflow: hidden; border: 1px solid rgba(200,169,110,0.3); flex-shrink: 0; }
+    .photo-thumb img { width: 100%; height: 100%; object-fit: cover; }
+    .photo-thumb .rm-btn { position: absolute; top: 2px; right: 2px; background: rgba(0,0,0,0.65); color: #fff; border: none; border-radius: 50%; width: 18px; height: 18px; font-size: 10px; cursor: pointer; display: flex; align-items: center; justify-content: center; padding: 0; line-height: 1; }
+    .photo-upload-status { font-size: 0.8rem; color: var(--tan); margin-top: 0.4rem; min-height: 1.2em; }
 
     /* HERO */
     .hero { position: relative; min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; overflow: hidden; padding-top: 80px; }
@@ -409,6 +420,16 @@
             <textarea id="efDesc" name="description" placeholder="What needs to be repaired or reupholstered? Any damage, torn seams, specific materials?" required></textarea>
           </div>
 
+          <div class="form-group">
+            <label>Photos <span style="font-size:0.75em; color:rgba(232,222,206,0.5); text-transform:none; letter-spacing:0;">(optional — up to 10)</span></label>
+            <div class="photo-drop" id="photoDrop" role="button" tabindex="0" aria-label="Add photos">
+              <input type="file" id="efPhotos" accept="image/*" multiple />
+              <div class="photo-drop-label">📷 Drag photos here or <span>browse</span></div>
+              <div class="photo-thumbs" id="photoThumbs"></div>
+            </div>
+            <div class="photo-upload-status" id="photoStatus"></div>
+          </div>
+
           <button type="submit" class="submit-btn" id="estimateSubmitBtn">Send My Request</button>
           <div class="estimate-error" id="estimateError"></div>
         </form>
@@ -479,16 +500,97 @@
   <!-- FOOTER -->
   <script>
     (function () {
-      const API = 'https://mingopro-estimator.vercel.app/api/estimate-request';
-      const form   = document.getElementById('estimateForm');
-      const btn    = document.getElementById('estimateSubmitBtn');
-      const errEl  = document.getElementById('estimateError');
-      const wrap   = document.getElementById('estimateFormWrap');
-      const success = document.getElementById('estimateSuccess');
+      const SUBMIT_API = 'https://mingopro-estimator.vercel.app/api/estimate-request';
+      const UPLOAD_API = 'https://mingopro-estimator.vercel.app/api/estimate-upload';
+      const MAX_PHOTOS = 10;
+
+      const form       = document.getElementById('estimateForm');
+      const btn        = document.getElementById('estimateSubmitBtn');
+      const errEl      = document.getElementById('estimateError');
+      const success    = document.getElementById('estimateSuccess');
       const successMsg = document.getElementById('estimateSuccessMsg');
+      const photoDrop  = document.getElementById('photoDrop');
+      const photoInput = document.getElementById('efPhotos');
+      const thumbsEl   = document.getElementById('photoThumbs');
+      const statusEl   = document.getElementById('photoStatus');
 
       if (!form) return;
 
+      // ── Photo picker ──────────────────────────────────────────────────────
+      let selectedFiles = []; // { file, previewUrl }
+
+      photoDrop.addEventListener('click', () => photoInput.click());
+      photoDrop.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') photoInput.click(); });
+      photoDrop.addEventListener('dragover', e => { e.preventDefault(); photoDrop.classList.add('drag-over'); });
+      photoDrop.addEventListener('dragleave', () => photoDrop.classList.remove('drag-over'));
+      photoDrop.addEventListener('drop', e => {
+        e.preventDefault();
+        photoDrop.classList.remove('drag-over');
+        addFiles(Array.from(e.dataTransfer.files));
+      });
+      photoInput.addEventListener('change', () => {
+        addFiles(Array.from(photoInput.files));
+        photoInput.value = '';
+      });
+
+      function addFiles(files) {
+        const imgs = files.filter(f => f.type.startsWith('image/'));
+        for (const f of imgs) {
+          if (selectedFiles.length >= MAX_PHOTOS) break;
+          const url = URL.createObjectURL(f);
+          selectedFiles.push({ file: f, previewUrl: url });
+        }
+        renderThumbs();
+      }
+
+      function renderThumbs() {
+        thumbsEl.innerHTML = '';
+        selectedFiles.forEach((item, i) => {
+          const wrap = document.createElement('div');
+          wrap.className = 'photo-thumb';
+          const img = document.createElement('img');
+          img.src = item.previewUrl;
+          img.alt = '';
+          const rm = document.createElement('button');
+          rm.className = 'rm-btn';
+          rm.type = 'button';
+          rm.textContent = '×';
+          rm.addEventListener('click', e => { e.stopPropagation(); removePhoto(i); });
+          wrap.appendChild(img);
+          wrap.appendChild(rm);
+          thumbsEl.appendChild(wrap);
+        });
+      }
+
+      function removePhoto(i) {
+        URL.revokeObjectURL(selectedFiles[i].previewUrl);
+        selectedFiles.splice(i, 1);
+        renderThumbs();
+      }
+
+      // ── Upload photos, return public URLs ─────────────────────────────────
+      async function uploadPhotos() {
+        if (!selectedFiles.length) return [];
+        const urls = [];
+        for (let i = 0; i < selectedFiles.length; i++) {
+          statusEl.textContent = `Uploading photo ${i + 1} of ${selectedFiles.length}…`;
+          try {
+            const res = await fetch(UPLOAD_API, {
+              method: 'POST',
+              headers: { 'Content-Type': selectedFiles[i].file.type },
+              body: selectedFiles[i].file,
+            });
+            if (res.ok) {
+              const json = await res.json();
+              if (json.url) urls.push(json.url);
+            }
+          } catch (_) { /* skip failed photo — don't block submission */ }
+        }
+        statusEl.textContent = '';
+        return urls;
+      }
+
+      // ── Form submission ───────────────────────────────────────────────────
       form.addEventListener('submit', async function (e) {
         e.preventDefault();
         errEl.style.display = 'none';
@@ -511,7 +613,11 @@
         btn.textContent = 'Sending…';
 
         try {
-          const res  = await fetch(API, {
+          const photoUrls = await uploadPhotos();
+          if (photoUrls.length) data.photoUrls = photoUrls;
+
+          btn.textContent = 'Sending request…';
+          const res  = await fetch(SUBMIT_API, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify(data),
@@ -521,7 +627,9 @@
 
           form.style.display = 'none';
           if (json.assignee === 'Jude') {
-            successMsg.textContent = "We got it! Jude will text you back shortly with a ballpark estimate. Reply with any photos of your project for the most accurate quote.";
+            successMsg.textContent = "We got it! Jude will text you back shortly with a ballpark estimate. You can reply to our text with any additional photos too.";
+          } else if (photoUrls.length) {
+            successMsg.textContent = "Request sent! Justin will text you back shortly with a ballpark estimate. Feel free to reply to our text with any more photos.";
           }
           success.style.display = 'block';
         } catch (err) {
