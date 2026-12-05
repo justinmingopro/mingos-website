@@ -32,14 +32,48 @@
     nav a { font-size: 0.78rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--sand); text-decoration: none; transition: color 0.2s; }
     nav a:hover { color: var(--tan); }
 
-    /* ESTIMATOR SECTION */
+    /* ESTIMATE REQUEST SECTION */
     #estimate { background: var(--dark); padding: 5rem 2rem; }
-    #estimate .section-inner { max-width: 520px; margin: 0 auto; text-align: center; }
+    #estimate .section-inner { max-width: 560px; margin: 0 auto; text-align: center; }
     #estimate .section-label { color: var(--tan); margin-bottom: 0.8rem; }
     #estimate .section-title { color: var(--cream); margin-bottom: 1rem; }
     #estimate .section-sub { font-size: 1rem; font-weight: 300; font-style: italic; color: var(--sand); margin-bottom: 2.5rem; line-height: 1.6; }
-    .estimator-frame-wrap { border-radius: 16px; overflow: hidden; box-shadow: 0 20px 60px rgba(0,0,0,0.5); border: 1px solid rgba(200,169,110,0.2); }
-    .estimator-frame-wrap iframe { display: block; width: 100%; height: 700px; border: none; }
+
+    /* Estimate request form */
+    .estimate-form { background: rgba(46,39,32,0.7); border: 1px solid rgba(200,169,110,0.2); border-radius: 16px; padding: 2.5rem 2rem; text-align: left; }
+    .estimate-form .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+    @media (max-width: 520px) { .estimate-form .form-row { grid-template-columns: 1fr; } }
+    .estimate-form .form-group { display: flex; flex-direction: column; gap: 0.4rem; margin-bottom: 1.2rem; }
+    .estimate-form label { font-size: 0.72rem; letter-spacing: 0.14em; text-transform: uppercase; color: var(--tan); }
+    .estimate-form input, .estimate-form select, .estimate-form textarea {
+      background: rgba(26,22,18,0.8); border: 1px solid rgba(200,169,110,0.25);
+      color: var(--cream); font-family: 'Source Serif 4', serif; font-size: 1rem;
+      padding: 0.7rem 0.9rem; border-radius: 6px; outline: none; width: 100%;
+      transition: border-color 0.2s;
+    }
+    .estimate-form input::placeholder, .estimate-form textarea::placeholder { color: rgba(232,222,206,0.4); }
+    .estimate-form input:focus, .estimate-form select:focus, .estimate-form textarea:focus { border-color: var(--tan); }
+    .estimate-form select option { background: #2e2720; }
+    .estimate-form textarea { resize: vertical; min-height: 100px; }
+    .estimate-form .submit-btn { width: 100%; margin-top: 0.5rem; padding: 1rem; font-size: 0.82rem; letter-spacing: 0.18em; text-transform: uppercase; font-family: 'Source Serif 4', serif; font-weight: 600; background: var(--tan); color: var(--dark); border: 2px solid var(--tan); border-radius: 4px; cursor: pointer; transition: all 0.25s; }
+    .estimate-form .submit-btn:hover:not(:disabled) { background: transparent; color: var(--tan); }
+    .estimate-form .submit-btn:disabled { opacity: 0.6; cursor: default; }
+    .estimate-success { text-align: center; padding: 2.5rem 1rem; display: none; }
+    .estimate-success .success-icon { font-size: 2.8rem; margin-bottom: 1rem; }
+    .estimate-success h3 { font-family: 'Playfair Display', serif; font-size: 1.6rem; color: var(--cream); margin-bottom: 0.8rem; }
+    .estimate-success p { font-size: 1rem; color: var(--sand); line-height: 1.6; }
+    .estimate-error { font-size: 0.88rem; color: #e06060; margin-top: 0.8rem; text-align: center; display: none; }
+    /* Photo upload */
+    .photo-drop { border: 2px dashed rgba(200,169,110,0.35); border-radius: 8px; padding: 1.2rem 1rem; text-align: center; cursor: pointer; transition: border-color 0.2s, background 0.2s; }
+    .photo-drop:hover, .photo-drop.drag-over { border-color: var(--tan); background: rgba(200,169,110,0.06); }
+    .photo-drop input[type=file] { display: none; }
+    .photo-drop-label { font-size: 0.88rem; color: rgba(232,222,206,0.6); pointer-events: none; }
+    .photo-drop-label span { color: var(--tan); text-decoration: underline; }
+    .photo-thumbs { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.75rem; }
+    .photo-thumb { position: relative; width: 64px; height: 64px; border-radius: 6px; overflow: hidden; border: 1px solid rgba(200,169,110,0.3); flex-shrink: 0; }
+    .photo-thumb img { width: 100%; height: 100%; object-fit: cover; }
+    .photo-thumb .rm-btn { position: absolute; top: 2px; right: 2px; background: rgba(0,0,0,0.65); color: #fff; border: none; border-radius: 50%; width: 18px; height: 18px; font-size: 10px; cursor: pointer; display: flex; align-items: center; justify-content: center; padding: 0; line-height: 1; }
+    .photo-upload-status { font-size: 0.8rem; color: var(--tan); margin-top: 0.4rem; min-height: 1.2em; }
 
     /* HERO */
     .hero { position: relative; min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; overflow: hidden; padding-top: 80px; }
@@ -329,9 +363,86 @@
   <section id="estimate">
     <div class="section-inner">
       <div class="section-label">Free Estimate</div>
-      <h2 class="section-title">Get an Instant Quote</h2>
-      <p class="section-sub">Answer a few quick questions, upload some photos, and we'll give you a preliminary estimate on the spot — no phone call needed.</p>
+      <h2 class="section-title">Request a Free Estimate</h2>
+      <p class="section-sub">Fill out the form below and we'll text you back with a ballpark quote — usually within a few hours. Reply to our text with photos for the most accurate estimate.</p>
       <p style="font-size:0.85rem; color:rgba(255,255,255,0.5); margin-top:-1.5rem; margin-bottom:2rem;">Or <a href="#contact" style="color:var(--tan); text-decoration:underline;">contact us directly</a> if you prefer.</p>
+
+      <!-- Estimate request form -->
+      <div class="estimate-form" id="estimateFormWrap">
+        <form id="estimateForm" novalidate>
+          <div class="form-row">
+            <div class="form-group">
+              <label for="efName">Your Name</label>
+              <input id="efName" name="name" type="text" placeholder="Jane Smith" required />
+            </div>
+            <div class="form-group">
+              <label for="efPhone">Phone Number</label>
+              <input id="efPhone" name="phone" type="tel" placeholder="(801) 555-1234" required />
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="efService">Service Type</label>
+            <select id="efService" name="serviceType" required>
+              <option value="">Select a service…</option>
+              <optgroup label="Auto">
+                <option value="auto-reupholstery">Auto Reupholstery (seats, door panels)</option>
+                <option value="auto-repair">Auto Repair / Leather Refinishing</option>
+                <option value="headliner">Headliner Replacement</option>
+              </optgroup>
+              <optgroup label="Specialty">
+                <option value="rv">RV Interior</option>
+                <option value="boat">Boat / Marine</option>
+                <option value="truck">Commercial / Truck</option>
+                <option value="mobile">Mobile Service</option>
+              </optgroup>
+              <optgroup label="Home &amp; Furniture">
+                <option value="furniture">Furniture Reupholstery</option>
+                <option value="residential">Residential</option>
+              </optgroup>
+              <option value="other">Other</option>
+            </select>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="efVehicle">Vehicle / Item</label>
+              <input id="efVehicle" name="vehicle" type="text" placeholder="2018 Ford F-150, couch, etc." />
+            </div>
+            <div class="form-group">
+              <label for="efCity">Your City</label>
+              <input id="efCity" name="city" type="text" placeholder="Ogden, Salt Lake City…" />
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="efDesc">Describe Your Project</label>
+            <textarea id="efDesc" name="description" placeholder="What needs to be repaired or reupholstered? Any damage, torn seams, specific materials?" required></textarea>
+          </div>
+
+          <div class="form-group">
+            <label>Photos <span style="font-size:0.75em; color:rgba(232,222,206,0.5); text-transform:none; letter-spacing:0;">(optional — up to 10)</span></label>
+            <div class="photo-drop" id="photoDrop" role="button" tabindex="0" aria-label="Add photos">
+              <input type="file" id="efPhotos" accept="image/*" multiple />
+              <div class="photo-drop-label">📷 Drag photos here or <span>browse</span></div>
+              <div class="photo-thumbs" id="photoThumbs"></div>
+            </div>
+            <div class="photo-upload-status" id="photoStatus"></div>
+          </div>
+
+          <button type="submit" class="submit-btn" id="estimateSubmitBtn">Send My Request</button>
+          <div class="estimate-error" id="estimateError"></div>
+        </form>
+
+        <div class="estimate-success" id="estimateSuccess">
+          <div class="success-icon">✅</div>
+          <h3>Request Sent!</h3>
+          <p id="estimateSuccessMsg">We'll text you back shortly with a ballpark estimate. Reply to our text with any photos of your project for the most accurate quote.</p>
+        </div>
+      </div>
+
+      <!-- Auto-estimator iframe (retired — keep code for easy re-enable) -->
+      <!--
       <div class="estimator-frame-wrap">
         <iframe
           src="https://mingopro-estimator.vercel.app/estimate.html"
@@ -339,6 +450,7 @@
           loading="lazy"
         ></iframe>
       </div>
+      -->
     </div>
   </section>
 
@@ -386,6 +498,155 @@
   </section>
 
   <!-- FOOTER -->
+  <script>
+    (function () {
+      const SUBMIT_API = 'https://mingopro-estimator.vercel.app/api/estimate-request';
+      const UPLOAD_API = 'https://mingopro-estimator.vercel.app/api/estimate-upload';
+      const MAX_PHOTOS = 10;
+
+      const form       = document.getElementById('estimateForm');
+      const btn        = document.getElementById('estimateSubmitBtn');
+      const errEl      = document.getElementById('estimateError');
+      const success    = document.getElementById('estimateSuccess');
+      const successMsg = document.getElementById('estimateSuccessMsg');
+      const photoDrop  = document.getElementById('photoDrop');
+      const photoInput = document.getElementById('efPhotos');
+      const thumbsEl   = document.getElementById('photoThumbs');
+      const statusEl   = document.getElementById('photoStatus');
+
+      if (!form) return;
+
+      // ── Photo picker ──────────────────────────────────────────────────────
+      let selectedFiles = []; // { file, previewUrl }
+
+      photoDrop.addEventListener('click', () => photoInput.click());
+      photoDrop.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') photoInput.click(); });
+      photoDrop.addEventListener('dragover', e => { e.preventDefault(); photoDrop.classList.add('drag-over'); });
+      photoDrop.addEventListener('dragleave', () => photoDrop.classList.remove('drag-over'));
+      photoDrop.addEventListener('drop', e => {
+        e.preventDefault();
+        photoDrop.classList.remove('drag-over');
+        addFiles(Array.from(e.dataTransfer.files));
+      });
+      photoInput.addEventListener('change', () => {
+        addFiles(Array.from(photoInput.files));
+        photoInput.value = '';
+      });
+
+      function addFiles(files) {
+        const imgs = files.filter(f => f.type.startsWith('image/'));
+        for (const f of imgs) {
+          if (selectedFiles.length >= MAX_PHOTOS) break;
+          const url = URL.createObjectURL(f);
+          selectedFiles.push({ file: f, previewUrl: url });
+        }
+        renderThumbs();
+      }
+
+      function renderThumbs() {
+        thumbsEl.innerHTML = '';
+        selectedFiles.forEach((item, i) => {
+          const wrap = document.createElement('div');
+          wrap.className = 'photo-thumb';
+          const img = document.createElement('img');
+          img.src = item.previewUrl;
+          img.alt = '';
+          const rm = document.createElement('button');
+          rm.className = 'rm-btn';
+          rm.type = 'button';
+          rm.textContent = '×';
+          rm.addEventListener('click', e => { e.stopPropagation(); removePhoto(i); });
+          wrap.appendChild(img);
+          wrap.appendChild(rm);
+          thumbsEl.appendChild(wrap);
+        });
+      }
+
+      function removePhoto(i) {
+        URL.revokeObjectURL(selectedFiles[i].previewUrl);
+        selectedFiles.splice(i, 1);
+        renderThumbs();
+      }
+
+      // ── Upload photos, return public URLs ─────────────────────────────────
+      async function uploadPhotos() {
+        if (!selectedFiles.length) return [];
+        const urls = [];
+        for (let i = 0; i < selectedFiles.length; i++) {
+          statusEl.textContent = `Uploading photo ${i + 1} of ${selectedFiles.length}…`;
+          try {
+            const res = await fetch(UPLOAD_API, {
+              method: 'POST',
+              headers: { 'Content-Type': selectedFiles[i].file.type },
+              body: selectedFiles[i].file,
+            });
+            if (res.ok) {
+              const json = await res.json();
+              if (json.url) urls.push(json.url);
+            }
+          } catch (_) { /* skip failed photo — don't block submission */ }
+        }
+        statusEl.textContent = '';
+        return urls;
+      }
+
+      // ── Form submission ───────────────────────────────────────────────────
+      form.addEventListener('submit', async function (e) {
+        e.preventDefault();
+        errEl.style.display = 'none';
+
+        const data = {
+          name:        form.efName.value.trim(),
+          phone:       form.efPhone.value.trim(),
+          serviceType: form.efService.value,
+          vehicle:     form.efVehicle.value.trim(),
+          city:        form.efCity.value.trim(),
+          description: form.efDesc.value.trim(),
+        };
+
+        if (!data.name)        { showErr('Please enter your name.'); return; }
+        if (!data.phone)       { showErr('Please enter your phone number.'); return; }
+        if (!data.serviceType) { showErr('Please select a service type.'); return; }
+        if (!data.description) { showErr('Please describe your project.'); return; }
+
+        btn.disabled = true;
+        btn.textContent = 'Sending…';
+
+        try {
+          const photoUrls = await uploadPhotos();
+          if (photoUrls.length) data.photoUrls = photoUrls;
+
+          btn.textContent = 'Sending request…';
+          const res  = await fetch(SUBMIT_API, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(data),
+          });
+          const json = await res.json();
+          if (!res.ok) { showErr(json.error || 'Something went wrong. Please text us at (385) 406-2408.'); return; }
+
+          form.style.display = 'none';
+          if (json.assignee === 'Jude') {
+            successMsg.textContent = "We got it! Jude will text you back shortly with a ballpark estimate. You can reply to our text with any additional photos too.";
+          } else if (photoUrls.length) {
+            successMsg.textContent = "Request sent! Justin will text you back shortly with a ballpark estimate. Feel free to reply to our text with any more photos.";
+          }
+          success.style.display = 'block';
+        } catch (err) {
+          showErr('Could not send your request. Please text us directly at (385) 406-2408.');
+        } finally {
+          btn.disabled = false;
+          btn.textContent = 'Send My Request';
+        }
+      });
+
+      function showErr(msg) {
+        errEl.textContent = msg;
+        errEl.style.display = 'block';
+      }
+    })();
+  </script>
+
   <footer>
     <div class="footer-inner">
       <a class="footer-logo" href="#">
